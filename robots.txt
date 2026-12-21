@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace emery-pest-control.vercel.app with the real domain before launch
+Sitemap: https://emery-pest-control.vercel.app/sitemap.xml

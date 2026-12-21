@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Motion: entrance, scroll and hover animations
+   Rules that keep the site fast:
+   - Only transform / opacity (and the standalone translate, scale, rotate
+     properties) are animated, so the GPU does the work and nothing reflows.
+     The exceptions are tiny SVG line drawings (stroke-dashoffset) that run once.
+   - Scroll animations start from .is-revealed (js/modules/reveal.js), so they
+     run once, when the element is actually on screen.
+   - Looping animations pause while off screen (js/modules/motion.js).
+   - Hidden "before" states only exist while JavaScript runs (.js); reduced
+     motion turns everything into its final state (base.css).
+   ========================================================================== */
+
+/* ---------- Shared keyframes ---------- */
+@keyframes rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: none; } }
+@keyframes fade-down { from { opacity: 0; translate: 0 -14px; } to { opacity: 1; translate: none; } }
+@keyframes pop-in { 0% { opacity: 0; scale: 0.4; } 70% { opacity: 1; scale: 1.12; } 100% { opacity: 1; scale: 1; } }
+@keyframes star-pop { 0% { opacity: 0; scale: 0.2; rotate: -40deg; } 60% { opacity: 1; scale: 1.25; rotate: 8deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes sketch-draw { from { stroke-dasharray: 400; stroke-dashoffset: 400; } to { stroke-dasharray: 400; stroke-dashoffset: 0; } }
+@keyframes tape-in { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: none; } }
+@keyframes wiggle { 25% { rotate: -10deg; } 50% { rotate: 7deg; } 75% { rotate: -4deg; } }
+@keyframes phone-ring { 0%, 12%, 100% { rotate: 0deg; } 2% { rotate: -16deg; } 4% { rotate: 14deg; } 6% { rotate: -12deg; } 8% { rotate: 8deg; } 10% { rotate: -4deg; } }
+
+/* ---------- Scroll reveal variants ---------- */
+.js .reveal.reveal-left:not(.is-in) { translate: -36px 0; }
+.js .reveal.reveal-right:not(.is-in) { translate: 36px 0; }
+
+/* Stagger: the box stays put and its children rise one after another */
+.js .reveal.reveal-stagger { opacity: 1; translate: none; }
+.js .reveal-stagger > * { opacity: 0; }
+.reveal-stagger.is-revealed > * { animation: rise 0.8s var(--ease-out) both; }
+.reveal-stagger.is-revealed > :nth-child(2) { animation-delay: 0.08s; }
+.reveal-stagger.is-revealed > :nth-child(3) { animation-delay: 0.16s; }
+.reveal-stagger.is-revealed > :nth-child(4) { animation-delay: 0.24s; }
+.reveal-stagger.is-revealed > :nth-child(5) { animation-delay: 0.32s; }
+.reveal-stagger.is-revealed > :nth-child(6) { animation-delay: 0.4s; }
+.reveal-stagger.is-revealed > :nth-child(7) { animation-delay: 0.48s; }
+
+/* Eyebrow dashes draw outward from the label */
+.reveal-stagger.is-revealed .eyebrow::before { transform-origin: right center; animation: draw-x 0.7s 0.25s var(--ease-out) both; }
+.reveal-stagger.is-revealed .eyebrow::after { transform-origin: left center; animation: draw-x 0.7s 0.25s var(--ease-out) both; }
+
+/* ---------- Header ---------- */
+.js .site-header { animation: fade-down 0.7s var(--ease-out) both; }
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--gold-500), var(--gold-400));
+  transform: scaleX(0); transform-origin: left center;
+  opacity: 0; transition: opacity var(--t) ease;
+}
+.scrolled .scroll-progress { opacity: 1; }
+.brand-logo { transition: width var(--t) var(--ease-out), rotate 0.4s var(--ease-out); }
+.brand:hover .brand-logo { rotate: -6deg; }
+
+/* The phone icon gives a short "ring" every few seconds */
+.header-cta .btn > .icon:first-child,
+.final-cta .btn-gold > .icon:first-child,
+.mmenu.open .mmenu-actions .btn-gold > .icon:first-child,
+.action-bar a[href^="tel:"] .icon { animation: phone-ring 6s ease-in-out 2.5s infinite; }
+
+/* Mobile menu: links slide in one after another */
+.js .mmenu nav a, .js .mmenu-actions .btn, .js .mmenu-hours {
+  opacity: 0; translate: 0 16px;
+  transition: opacity 0.3s ease, translate 0.45s var(--ease-out), background-color var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.js .mmenu.open nav a, .js .mmenu.open .mmenu-actions .btn, .js .mmenu.open .mmenu-hours { opacity: 1; translate: none; }
+.mmenu.open nav a:nth-child(1) { transition-delay: 0.06s; }
+.mmenu.open nav a:nth-child(2) { transition-delay: 0.1s; }
+.mmenu.open nav a:nth-child(3) { transition-delay: 0.14s; }
+.mmenu.open nav a:nth-child(4) { transition-delay: 0.18s; }
+.mmenu.open nav a:nth-child(5) { transition-delay: 0.22s; }
+.mmenu.open .mmenu-actions .btn:nth-child(1) { transition-delay: 0.28s; }
+.mmenu.open .mmenu-actions .btn:nth-child(2) { transition-delay: 0.32s; }
+.mmenu.open .mmenu-hours { transition-delay: 0.38s; }
+
+/* ---------- Buttons ---------- */
+.btn-gold, .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-gold::after, .btn-primary::after { /* light sweep on hover */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+  transform: translateX(-110%);
+}
+.btn-gold:hover::after, .btn-primary:hover::after { transform: translateX(110%); transition: transform 0.75s var(--ease-out); }
+.btn > .icon:last-child:not(:first-child) { transition: translate var(--t) var(--ease-out); }
+.btn:hover > .icon:last-child:not(:first-child) { translate: 4px 0; }
+
+/* ---------- Hero (plays once on load) ---------- */
+.hero-bg { overflow: hidden; }
+.js .hero-bg img { animation: hero-zoom 2.4s var(--ease-out) both; }
+@keyframes hero-zoom { from { scale: 1.08; } }
+
+.js .hero-copy > * { animation: rise 0.8s var(--ease-out) both; }
+.js .hero-copy > :nth-child(2) { animation-delay: 0.08s; }
+.js .hero-copy > :nth-child(3) { animation-delay: 0.18s; }
+.js .hero-copy > :nth-child(4) { animation-delay: 0.28s; }
+.js .hero-copy > :nth-child(5) { animation-delay: 0.36s; }
+.js .hero-copy > :nth-child(6) { animation-delay: 0.44s; }
+
+.js .hero h1 em::after { transform-origin: left center; animation: draw-x 0.9s 0.7s var(--ease-out) both; }
+
+.js .hero-rating .stars .icon { animation: star-pop 0.5s var(--ease-out) both; }
+.js .hero-rating .stars .icon:nth-child(1) { animation-delay: 0.7s; }
+.js .hero-rating .stars .icon:nth-child(2) { animation-delay: 0.78s; }
+.js .hero-rating .stars .icon:nth-child(3) { animation-delay: 0.86s; }
+.js .hero-rating .stars .icon:nth-child(4) { animation-delay: 0.94s; }
+.js .hero-rating .stars .icon:nth-child(5) { animation-delay: 1.02s; }
+
+/* Quote card slides up and settles; the spotlight pop is added on top without restarting it */
+@keyframes card-in { from { opacity: 0; translate: 0 34px; rotate: 1.5deg; } to { opacity: 1; translate: none; rotate: none; } }
+.js .quote-card { animation: card-in 0.9s 0.2s var(--ease-out) both; }
+.js .quote-card.is-spotlight { animation: card-in 0.9s 0.2s var(--ease-out) both, card-pop 0.6s var(--ease-out); }
+.js .quote-card .tape-top { animation: tape-in 0.5s 0.85s var(--ease-out) both; }
+
+/* ---------- Form ---------- */
+@keyframes shake { 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+.field.has-error input, .field.has-error select { animation: shake 0.4s ease-in-out; }
+.form-success:not([hidden]) .success-mark { animation: pop-in 0.55s var(--ease-out) both; }
+.form-success:not([hidden]) .success-mark .icon { animation: check-draw 0.5s 0.3s ease-out both; }
+@keyframes check-draw { from { stroke-dasharray: 24; stroke-dashoffset: 24; } to { stroke-dasharray: 24; stroke-dashoffset: 0; } }
+.form-success:not([hidden]) h3 { animation: rise 0.6s 0.15s var(--ease-out) both; }
+.form-success:not([hidden]) p { animation: rise 0.6s 0.25s var(--ease-out) both; }
+
+/* ---------- About ---------- */
+/* The spider lowers itself on its thread when the section comes into view */
+.hanging-spider { --thread: clamp(70px, 9vw, 120px); }
+.hanging-spider .thread { height: var(--thread); transform-origin: top center; }
+.js .hanging-spider .thread { transform: scaleY(0); }
+.js .hanging-spider .sketch { opacity: 0; }
+.hanging-spider.is-revealed .thread { animation: thread-down 1.3s var(--ease-out) both; }
+.hanging-spider.is-revealed .sketch { animation: spider-down 1.3s var(--ease-out) both; }
+@keyframes thread-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes spider-down { from { opacity: 0; translate: 0 calc(-1 * var(--thread)); } 20% { opacity: 1; } to { opacity: 1; translate: none; } }
+
+/* Photos drop onto the page, tape presses on, the stamp spins in */
+.collage.is-revealed .photo-main { animation: photo-drop 0.9s 0.1s var(--ease-out) both; }
+.collage.is-revealed .photo-side { animation: photo-drop-r 0.9s 0.3s var(--ease-out) both; }
+@keyframes photo-drop { from { opacity: 0; translate: -24px -30px; rotate: -7deg; } to { opacity: 1; translate: none; rotate: none; } }
+@keyframes photo-drop-r { from { opacity: 0; translate: 24px 30px; rotate: 7deg; } to { opacity: 1; translate: none; rotate: none; } }
+.collage.is-revealed .photo .tape { animation: tape-in 0.45s 0.75s var(--ease-out) both; }
+.collage.is-revealed .photo-side .tape { animation-delay: 0.95s; }
+.collage.is-revealed .stamp { animation: stamp-in 0.8s 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes stamp-in { from { opacity: 0; scale: 0.3; rotate: -120deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+
+.about-copy.is-revealed .perk-icon { animation: pop-in 0.55s var(--ease-out) both; }
+.about-copy.is-revealed .perks li:nth-child(1) .perk-icon { animation-delay: 0.45s; }
+.about-copy.is-revealed .perks li:nth-child(2) .perk-icon { animation-delay: 0.52s; }
+.about-copy.is-revealed .perks li:nth-child(3) .perk-icon { animation-delay: 0.59s; }
+.about-copy.is-revealed .perks li:nth-child(4) .perk-icon { animation-delay: 0.66s; }
+.about-copy.is-revealed .perks li:nth-child(5) .perk-icon { animation-delay: 0.73s; }
+.about-copy.is-revealed .perks li:nth-child(6) .perk-icon { animation-delay: 0.8s; }
+
+/* ---------- Services ---------- */
+/* Each pest sketch draws itself in, like ink on paper */
+.service-card.is-revealed .service-art .sketch { animation: sketch-draw 1.6s 0.35s ease-out both; }
+.plan-band { position: relative; overflow: hidden; isolation: isolate; }
+.plan-band::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(241, 222, 178, 0.16), transparent);
+  transform: translateX(-120%);
+}
+.plan-band.is-revealed::after { animation: sweep 1.6s 0.5s var(--ease-out) both; }
+@keyframes sweep { to { transform: translateX(320%); } }
+.plan-icon { transition: rotate var(--t) var(--ease-out), scale var(--t) var(--ease-out); }
+.plan-band:hover .plan-icon { rotate: -8deg; scale: 1.06; }
+
+/* ---------- Pest library ---------- */
+/* An ant follows the trail under the heading (pauses halfway to sniff around) */
+.ant-trail { --trail: 240px; position: relative; width: var(--trail); max-width: 100%; height: 26px; margin: 16px auto 0; }
+.ant-trail::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: linear-gradient(90deg, var(--gold-500) 0 4px, transparent 4px 10px) 0 0 / 10px 2px repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  opacity: 0.75;
+}
+/* The track spans the trail, so its translate % is a share of the trail width (GPU-friendly, no var() in keyframes) */
+.ant-track { position: absolute; inset: 0; animation: ant-walk 9s linear infinite; }
+.ant-walker {
+  position: absolute; left: 0; top: 50%; width: 24px; height: 24px; margin-top: -12px;
+  stroke-width: 2.6; color: var(--plum-800); rotate: 90deg;
+  animation: ant-wobble 0.28s ease-in-out infinite alternate;
+}
+@keyframes ant-walk {
+  0% { translate: -5% 0; opacity: 0; }
+  8% { opacity: 1; }
+  45%, 55% { translate: 45% 0; }
+  92% { opacity: 1; }
+  100% { translate: 95% 0; opacity: 0; }
+}
+@keyframes ant-wobble { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+/* A pill slides between the tabs (js/modules/pests.js) */
+.pest-tabs { position: relative; }
+.pest-tab { position: relative; z-index: 1; }
+.tab-glider {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: 999px; background: var(--plum-700); box-shadow: 0 6px 16px rgba(82, 51, 98, 0.3);
+  transition: transform 0.45s var(--ease-out), width 0.45s var(--ease-out), height 0.45s var(--ease-out);
+}
+.tab-glider.no-anim { transition: none; }
+.pest-tabs.has-glider .pest-tab[aria-selected="true"],
+.pest-tabs.has-glider .pest-tab[aria-selected="true"]:hover { background: transparent; box-shadow: none; }
+
+/* The big sketch redraws every time a pest is picked; the handwritten note follows */
+.pest-lib.is-revealed .pest-detail.is-entering .sketch-hero { animation: sketch-draw 1.8s ease-out both; }
+.pest-lib.is-revealed .pest-detail.is-entering .pest-note { animation: note-in 0.6s 0.9s var(--ease-out) both; }
+@keyframes note-in { from { opacity: 0; translate: -12px 4px; } to { opacity: 1; translate: none; } }
+.pest-pick:hover .sketch { animation: wiggle 0.6s ease-in-out; }
+
+/* ---------- Reviews ---------- */
+.score-card.is-revealed .score-num { animation: pop-in 0.6s 0.15s var(--ease-out) both; }
+.score-card.is-revealed .score .stars .icon { animation: star-pop 0.5s var(--ease-out) both; }
+.score-card.is-revealed .score .stars .icon:nth-child(1) { animation-delay: 0.35s; }
+.score-card.is-revealed .score .stars .icon:nth-child(2) { animation-delay: 0.43s; }
+.score-card.is-revealed .score .stars .icon:nth-child(3) { animation-delay: 0.51s; }
+.score-card.is-revealed .score .stars .icon:nth-child(4) { animation-delay: 0.59s; }
+.score-card.is-revealed .score .stars .icon:nth-child(5) { animation-delay: 0.67s; }
+.score-card.is-revealed .topic-list li { animation: rise 0.5s var(--ease-out) both; }
+.score-card.is-revealed .topic-list li:nth-child(1) { animation-delay: 0.6s; }
+.score-card.is-revealed .topic-list li:nth-child(2) { animation-delay: 0.66s; }
+.score-card.is-revealed .topic-list li:nth-child(3) { animation-delay: 0.72s; }
+.score-card.is-revealed .topic-list li:nth-child(4) { animation-delay: 0.78s; }
+.score-card.is-revealed .topic-list li:nth-child(5) { animation-delay: 0.84s; }
+.score-card.is-revealed .topic-list li:nth-child(6) { animation-delay: 0.9s; }
+.review { transition: translate var(--t) var(--ease-out), box-shadow var(--t) var(--ease-out); }
+.review:hover { translate: 0 -4px; box-shadow: var(--shadow-2); }
+
+/* ---------- Contact ---------- */
+.contact-card.is-revealed .contact-list li { animation: rise 0.6s var(--ease-out) both; }
+.contact-card.is-revealed .contact-list li:nth-child(1) { animation-delay: 0.15s; }
+.contact-card.is-revealed .contact-list li:nth-child(2) { animation-delay: 0.23s; }
+.contact-card.is-revealed .contact-list li:nth-child(3) { animation-delay: 0.31s; }
+.contact-card.is-revealed .contact-list li:nth-child(4) { animation-delay: 0.39s; }
+.contact-card.is-revealed .area-list li { animation: pop-in 0.45s var(--ease-out) both; }
+.contact-card.is-revealed .area-list li:nth-child(1) { animation-delay: 0.6s; }
+.contact-card.is-revealed .area-list li:nth-child(2) { animation-delay: 0.67s; }
+.contact-card.is-revealed .area-list li:nth-child(3) { animation-delay: 0.74s; }
+.c-icon { transition: background-color var(--t) ease, color var(--t) ease, rotate var(--t) var(--ease-out); }
+.contact-list li:hover .c-icon { background: var(--plum-700); color: var(--cream-50); rotate: -8deg; }
+
+/* ---------- Final CTA ---------- */
+.js .cta-bug { animation: bug-float 10s ease-in-out infinite; }
+.js .cta-bug-2 { animation-duration: 8s; animation-delay: -3s; }
+.js .cta-bug-3 { animation-duration: 12s; animation-delay: -6s; }
+@keyframes bug-float { 0%, 100% { translate: 0 0; } 33% { translate: 8px -14px; } 66% { translate: -6px 6px; } }
+
+/* ---------- Photo viewer ---------- */
+.lightbox[open] .lb-figure { animation: lb-pop 0.35s var(--ease-out); }
+@keyframes lb-pop { from { opacity: 0; scale: 0.96; } }
+.lb-figure img.is-swapping { animation: lb-swap 0.35s var(--ease-out); }
+@keyframes lb-swap { from { opacity: 0; scale: 0.985; } }
+
+/* ---------- Off-screen loops pause (js/modules/motion.js) ---------- */
+.is-paused, .is-paused * { animation-play-state: paused !important; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 720px) {
+  .hanging-spider { --thread: 54px; }
+  .ant-trail { --trail: 200px; }
+}
+
+/* ---------- Reduced motion: hide the walking ant, keep everything else in its final state ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ant-track { display: none; }
+  .js .hanging-spider .thread { transform: none; }
+  .js .hanging-spider .sketch { opacity: 1; }
+}
+
+/* ---------- Print: everything in its final, visible state ---------- */
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal, .js .reveal-stagger > *, .js .hanging-spider .sketch { opacity: 1 !important; translate: none !important; }
+  .js .hanging-spider .thread { transform: none !important; }
+}

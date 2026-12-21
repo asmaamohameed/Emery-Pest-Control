@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Layout: header + nav, mobile menu, footer, phone action bar
+   ========================================================================== */
+
+/* ---------- Header ---------- */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: var(--z-header);
+  height: var(--header-h);
+  color: var(--cream-50);
+  transition: background-color var(--t) ease, box-shadow var(--t) ease, color var(--t) ease, height var(--t) var(--ease-out);
+}
+.site-header::before { /* soft shade so the nav reads over the photo */
+  content: ""; position: absolute; inset: 0 0 -40px 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(29, 18, 38, 0.7), rgba(29, 18, 38, 0));
+  transition: opacity var(--t) ease;
+}
+.site-header.scrolled {
+  --header-h: 68px;
+  background: rgba(252, 248, 240, 0.94);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  backdrop-filter: saturate(140%) blur(10px);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(39, 29, 46, 0.08);
+}
+.site-header.scrolled::before { opacity: 0; }
+
+.header-inner { height: 100%; display: flex; align-items: center; gap: 24px; }
+
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; margin-right: auto; }
+.brand-logo { width: 62px; height: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25)); transition: width var(--t) var(--ease-out); }
+.scrolled .brand-logo { width: 54px; filter: none; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name { font-family: var(--ff-display); font-weight: 700; font-size: 1.22rem; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-tag { font-family: var(--ff-hand); font-weight: 700; font-size: 1.05rem; color: var(--gold-400); }
+.scrolled .brand-tag { color: var(--gold-700); }
+
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a {
+  position: relative; padding: 10px 14px; border-radius: 999px;
+  font-weight: 600; font-size: 0.98rem; text-decoration: none;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+.nav a::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px;
+  background: var(--gold-400); transform: scaleX(0); transform-origin: left; transition: transform var(--t) var(--ease-out);
+}
+.nav a:hover::after, .nav a.is-active::after { transform: scaleX(1); }
+.scrolled .nav a::after { background: var(--gold-500); }
+
+.header-cta { display: flex; align-items: center; gap: 10px; }
+.burger {
+  display: none; width: 46px; height: 46px; border-radius: 50%;
+  align-items: center; justify-content: center;
+  border: 1.5px solid currentColor; background: transparent; color: inherit;
+}
+.burger .icon { width: 22px; height: 22px; }
+
+/* ---------- Mobile menu ---------- */
+.mmenu {
+  position: fixed; inset: 0; z-index: var(--z-menu);
+  display: flex; flex-direction: column; gap: 28px;
+  padding: 18px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+  background: var(--plum-900); color: var(--cream-50);
+  overflow-y: auto;
+  opacity: 0; visibility: hidden; transform: translateY(-12px);
+  transition: opacity var(--t) ease, transform var(--t) var(--ease-out), visibility 0s linear var(--t);
+}
+.mmenu.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.mmenu-top { display: flex; align-items: center; justify-content: space-between; }
+.mmenu-top img { width: 64px; }
+.mmenu-close { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-light); background: transparent; color: inherit; }
+.mmenu nav { display: flex; flex-direction: column; }
+.mmenu nav a {
+  padding: 14px 0; border-bottom: 1px solid var(--line-light);
+  font-family: var(--ff-display); font-size: 1.9rem; font-weight: 600; text-decoration: none;
+}
+.mmenu-actions { display: grid; gap: 12px; }
+.mmenu-hours { margin: 0; color: rgba(252, 248, 240, 0.7); font-size: 0.95rem; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--plum-950); color: rgba(252, 248, 240, 0.8); padding: 72px 0 28px; font-size: 0.98rem; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 0.9fr; gap: 40px; }
+.footer-logo { display: inline-grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--cream-50); margin-bottom: 10px; box-shadow: 0 0 0 4px rgba(221, 187, 120, 0.35); }
+.footer-logo img { width: 84px; }
+.footer-brand p { max-width: 34ch; }
+.footer-brand .hand { font-size: 1.6rem; margin-bottom: 6px; }
+.site-footer h3 { font-family: var(--ff-body); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-400); margin: 8px 0 16px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.site-footer a { text-decoration: none; display: inline-block; padding: 4px 0; transition: color var(--t-fast) ease; }
+.site-footer a:hover { color: var(--gold-400); }
+.footer-hours li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.footer-hours span { color: var(--cream-50); }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line-light); font-size: 0.9rem; }
+.footer-bottom p { margin: 0; }
+
+/* ---------- Phone action bar ---------- */
+.action-bar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: var(--z-bar);
+  display: none; grid-template-columns: 1fr 1fr 1.6fr; gap: 6px; padding: 6px;
+  border-radius: 20px; background: rgba(42, 25, 55, 0.96); box-shadow: var(--shadow-3);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transform: translateY(140%); transition: transform 0.35s var(--ease-out);
+}
+.action-bar.is-visible { transform: none; }
+.action-bar a {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px;
+  color: var(--cream-50); font-weight: 700; text-decoration: none; font-size: 0.98rem;
+}
+.action-bar a:active { background: rgba(252, 248, 240, 0.08); }
+.action-bar a.is-primary { background: var(--gold-400); color: var(--plum-950); }
