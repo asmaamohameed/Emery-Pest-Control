@@ -141,9 +141,7 @@ strong { font-weight: 700; }
   color: var(--gold-700);
   margin: 0 0 14px;
 }
-.eyebrow::before { content: ""; width: 26px; height: 2px; background: currentColor; border-radius: 2px; }
 .eyebrow-light { color: var(--gold-400); }
-.eyebrow-plain::before { content: none; }
 
 .hand {
   font-family: var(--ff-hand);
@@ -164,7 +162,6 @@ strong { font-weight: 700; }
 .section-head h2 { max-width: 20ch; }
 .section-head.center { text-align: center; }
 .section-head.center h2, .section-head.center .section-sub { margin-inline: auto; }
-.section-head.center .eyebrow::after { content: ""; width: 26px; height: 2px; background: currentColor; border-radius: 2px; }
 
 .paper { background-color: var(--cream-100); }
 .dark { background-color: var(--plum-900); color: var(--cream-50); }

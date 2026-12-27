@@ -40,10 +40,6 @@
 .reveal-stagger.is-revealed > :nth-child(6) { animation-delay: 0.4s; }
 .reveal-stagger.is-revealed > :nth-child(7) { animation-delay: 0.48s; }
 
-/* Eyebrow dashes draw outward from the label */
-.reveal-stagger.is-revealed .eyebrow::before { transform-origin: right center; animation: draw-x 0.7s 0.25s var(--ease-out) both; }
-.reveal-stagger.is-revealed .eyebrow::after { transform-origin: left center; animation: draw-x 0.7s 0.25s var(--ease-out) both; }
-
 /* ---------- Header ---------- */
 .js .site-header { animation: fade-down 0.7s var(--ease-out) both; }
 .scroll-progress {
