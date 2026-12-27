@@ -23,9 +23,9 @@
     linear-gradient(90deg, rgba(29, 18, 38, 0.62) 0%, rgba(29, 18, 38, 0.62) 44%, rgba(29, 18, 38, 0.2) 68%, rgba(29, 18, 38, 0.12) 100%);
 }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.hero .eyebrow { color: var(--gold-200); }
+.hero .eyebrow { color: var(--cream-50); }
 .hero h1 { max-width: 13ch; margin-bottom: 22px; }
-.hero h1 em { color: var(--gold-400); font-style: italic; font-weight: 500; position: relative; white-space: nowrap; padding-right: 0.1em; }
+.hero h1 em { color: #e9cf98; /* gold, a step lighter to read over the white suit */ font-style: italic; font-weight: 500; position: relative; white-space: nowrap; padding-right: 0.1em; }
 .hero h1 em::after { /* hand-drawn underline */
   content: ""; position: absolute; left: 2%; right: 0; bottom: -0.06em; height: 0.22em;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 14C60 6 140 4 297 9' fill='none' stroke='%23ddbb78' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
@@ -34,7 +34,7 @@
 .hero-lead { font-size: clamp(1.05rem, 0.4vw + 1rem, 1.22rem); color: var(--cream-50); max-width: 52ch; margin-bottom: 30px; }
 .hero-text-link {
   display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; min-height: 44px;
-  color: var(--gold-200); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(241, 222, 178, 0.45); text-underline-offset: 4px;
+  color: #f8ecd2; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(241, 222, 178, 0.45); text-underline-offset: 4px;
   transition: color var(--t-fast) ease, text-decoration-color var(--t-fast) ease;
 }
 .hero-text-link:hover { color: var(--cream-50); text-decoration-color: currentColor; }

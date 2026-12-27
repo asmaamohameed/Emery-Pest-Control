@@ -15,7 +15,7 @@ Then visit http://localhost:5176.
 
 ## Deploy (GitHub → Vercel)
 
-1. Push this folder to a new GitHub repository. `images/raw/` (the original photos) is left out by `.gitignore`.
+1. Push this folder to a new GitHub repository. `images/raw/` (the original photos and hero video) is left out by `.gitignore`.
 2. In Vercel, choose **Add New → Project**, import the repository and keep the defaults: Framework "Other", no build command, output directory = root.
 3. Vercel serves `404.html` for unknown addresses automatically.
 
@@ -61,7 +61,7 @@ images/
   hero-poster.webp    first frame of that video, shown until it plays
   about-*.webp        the two taped photos in "About"
   jobs/               job photos (600×800) and jobs/full (1200×1600) for the viewer
-  raw/                originals from Google Maps and Instagram (not deployed)
+  raw/                original photos and hero video (not deployed)
 ```
 
 ## Common edits

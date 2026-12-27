@@ -60,7 +60,7 @@
   .header-cta .btn { display: none; }
 
   .hero { padding-top: calc(var(--header-h) + 24px); padding-bottom: 64px; }
-  .hero-media img, .hero-media video { object-position: 58% 40%; }
+  .hero-media img, .hero-media video { object-position: 26% 40%; }
   .hero h1 { font-size: clamp(2.5rem, 11vw, 3.2rem); }
   .hero .actions .btn { width: 100%; }
   .hero-text-link { font-size: 0.95rem; }
