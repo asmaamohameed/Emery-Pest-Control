@@ -88,6 +88,14 @@
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .site-footer a { text-decoration: none; display: inline-block; padding: 4px 0; transition: color var(--t-fast) ease; }
 .site-footer a:hover { color: var(--gold-400); }
+.site-footer .footer-social { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 290px; margin-top: 18px; }
+.footer-social a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line-light); border-radius: 999px; color: var(--cream-50); font-weight: 600;
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+.footer-social a:hover { border-color: var(--gold-400); background: rgba(221, 187, 120, 0.1); }
+.footer-social .icon { width: 18px; height: 18px; color: var(--gold-400); }
 .footer-hours li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .footer-hours span { color: var(--cream-50); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line-light); font-size: 0.9rem; }
