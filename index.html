@@ -39,8 +39,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
-<link rel="preload" as="image" href="images/hero-desktop.webp" media="(min-width: 721px)">
-<link rel="preload" as="image" href="images/hero-mobile.webp" media="(max-width: 720px)">
+<link rel="preload" as="image" href="images/hero-poster.webp">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
@@ -299,10 +298,12 @@
 
   <!-- HERO -->
   <section class="hero" id="top" aria-labelledby="heroTitle">
-    <picture class="hero-bg">
-      <source media="(max-width: 720px)" srcset="images/hero-mobile.webp" width="760" height="1067">
-      <img src="images/hero-desktop.webp" alt="" width="1500" height="860" fetchpriority="high" decoding="async">
-    </picture>
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-media">
+        <img src="images/hero-poster.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
+        <video id="heroVideo" data-src="images/hero-video.mp4" width="1280" height="720" muted playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
+      </div>
+    </div>
     <div class="hero-shade" aria-hidden="true"></div>
 
     <div class="container hero-grid">
@@ -958,6 +959,7 @@
 </dialog>
 
 <script src="js/modules/header.js" defer></script>
+<script src="js/modules/hero-video.js" defer></script>
 <script src="js/modules/menu.js" defer></script>
 <script src="js/modules/hours.js" defer></script>
 <script src="js/modules/forms.js" defer></script>

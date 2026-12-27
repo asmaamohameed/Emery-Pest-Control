@@ -25,6 +25,9 @@
 /* ---------- Scroll reveal variants ---------- */
 .js .reveal.reveal-left:not(.is-in) { translate: -36px 0; }
 .js .reveal.reveal-right:not(.is-in) { translate: 36px 0; }
+@media (max-width: 1320px) { /* no side margin to slide in from: a sideways offset would widen the page */
+  .js .reveal.reveal-left:not(.is-in), .js .reveal.reveal-right:not(.is-in) { translate: 0 26px; }
+}
 
 /* Stagger: the box stays put and its children rise one after another */
 .js .reveal.reveal-stagger { opacity: 1; translate: none; }
@@ -86,8 +89,7 @@
 .btn:hover > .icon:last-child:not(:first-child) { translate: 4px 0; }
 
 /* ---------- Hero (plays once on load) ---------- */
-.hero-bg { overflow: hidden; }
-.js .hero-bg img { animation: hero-zoom 2.4s var(--ease-out) both; }
+.js .hero-media { animation: hero-zoom 2.4s var(--ease-out) both; }
 @keyframes hero-zoom { from { scale: 1.08; } }
 
 .js .hero-copy > * { animation: rise 0.8s var(--ease-out) both; }

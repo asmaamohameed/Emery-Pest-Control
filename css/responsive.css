@@ -14,7 +14,9 @@
   .hero-grid { grid-template-columns: 1fr; }
   .hero-copy { max-width: 680px; }
   .quote-card { max-width: 640px; }
-  .hero-shade { background: linear-gradient(180deg, rgba(29, 18, 38, 0.86) 0%, rgba(29, 18, 38, 0.78) 50%, rgba(29, 18, 38, 0.92) 100%); }
+  /* Stacked hero is tall: the video covers the text part and fades into the plum behind the form */
+  .hero-bg, .hero-shade { bottom: auto; height: min(100%, 860px); }
+  .hero-shade { background: linear-gradient(180deg, rgba(29, 18, 38, 0.64) 0%, rgba(29, 18, 38, 0.64) 72%, rgb(29, 18, 38) 100%); }
 
   .about-grid { grid-template-columns: 1fr; }
   .collage { max-width: 560px; width: 100%; margin-inline: auto; min-height: 520px; }
@@ -58,7 +60,7 @@
   .header-cta .btn { display: none; }
 
   .hero { padding-top: calc(var(--header-h) + 24px); padding-bottom: 64px; }
-  .hero-bg img { object-position: 50% 30%; }
+  .hero-media img, .hero-media video { object-position: 58% 40%; }
   .hero h1 { font-size: clamp(2.5rem, 11vw, 3.2rem); }
   .hero .actions .btn { width: 100%; }
   .hero-text-link { font-size: 0.95rem; }

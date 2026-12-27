@@ -4,7 +4,7 @@
  */
 (function () {
   var E = window.Emery || {};
-  var order = ['header', 'menu', 'hours', 'forms', 'spotlight', 'pests', 'jobs', 'reviews', 'reveal', 'motion'];
+  var order = ['header', 'heroVideo', 'menu', 'hours', 'forms', 'spotlight', 'pests', 'jobs', 'reviews', 'reveal', 'motion'];
 
   order.forEach(function (name) {
     try {

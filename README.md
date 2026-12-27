@@ -57,7 +57,8 @@ js/
     motion.js         pauses looping animations while they are off screen
 images/
   logo.png/.webp      the 150px logo with the white background removed
-  hero-*.webp         hero photo (desktop + mobile crops)
+  hero-video.mp4      hero background video (loads after the page; pauses off screen)
+  hero-poster.webp    first frame of that video, shown until it plays
   about-*.webp        the two taped photos in "About"
   jobs/               job photos (600×800) and jobs/full (1200×1600) for the viewer
   raw/                originals from Google Maps and Instagram (not deployed)
