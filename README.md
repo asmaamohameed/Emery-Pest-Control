@@ -103,21 +103,21 @@ These follow 16 CCR §1999.5. Keep them when editing text:
 
 The owner adds photos to a shared Google Drive folder, and "Our work" shows them on the next page load. No code change or redeploy.
 
-- Folder: [Emery Pest Control - Website photos](https://drive.google.com/drive/folders/1V9iZIXYDT3zKj8QTqemyKElcDtHPGs7R). Photos count when they are straight in it or in its `jobs` folder. `raw` (the originals), `jobs/full` and any other folder are ignored.
+- Folder: [`jobs`](https://drive.google.com/drive/folders/18lPm468OVGciwdBc7_7LcnOkxgmLrYH2), inside "Emery Pest Control - Website photos". Only photos straight in `jobs` show. Everything else in the main folder (`raw`, other images) and `jobs/full` is ignored.
 - Up to 20 photos (`MAX_PHOTOS` in `js/modules/drive-jobs.js`), newest upload first. Older ones stop showing but stay in the folder.
 - The site's own ten photos (`job-01.webp` … `job-10.webp`) are in `jobs`. They come after the owner's new photos, with the captions from `index.html`. Deleting one in Drive takes it off the site. Don't reuse these names for new photos.
 - With fewer than 10 photos, the row repeats them so it still fills the screen.
-- The file name is the handwritten caption: "Attic inspection.jpg" shows as "Attic inspection". Camera names like `IMG_1234`, and `job-…`, `ig-…` and `maps-…`, show no caption. A long name is cut with "…" on the card and shown in full in the viewer.
-- Alt text: the photo's Drive description, else its name, else "Photo from an Emery Pest Control service call".
+- The caption is the photo's Drive description, else its file name: "Attic inspection.jpg" shows as "Attic inspection". Camera names like `IMG_1234`, and `job-…`, `ig-…` and `maps-…`, show no caption. A long name is cut with "…" on the card and shown in full in the viewer.
+- Alt text: the caption, else "Photo from an Emery Pest Control service call".
 - Videos and other files are ignored.
 - If Drive is not connected, has no photos, or the request fails or takes over 8 seconds, the built-in photos stay. The browser console says why (`[Emery] Drive photos: …`).
 - File names become text on the site, so the wording rules above apply to them too.
 
 ### One-time setup (developer)
 
-1. **Folder** (done). In Google Drive, create "Emery Pest Control - Website photos".
+1. **Folder** (done). In Google Drive, create "Emery Pest Control - Website photos" with a `jobs` folder inside.
    1. Share > General access: **Anyone with the link**, role **Viewer**. Photos added later inherit this.
-   2. Share > add the owner's Google account as **Editor**, so they can add and delete photos.
+   2. Open `jobs` > Share > add the owner's Google account as **Editor**, so they can add and delete photos.
 2. **Connect** (done). In `index.html`, the folder link goes in `data-drive-folder` on `<ul class="jobs-track" id="jobsTrack">`. `data-drive-key` already has the shared "Website galleries" key.
 3. **Allow this site.** In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), open the **Website galleries** key > Application restrictions > Websites, and add the live address, such as `emery-pest-control.vercel.app/*`. Do the same when the site moves to its own domain. Don't touch the "Browser key (auto created by Firebase)": it belongs to another app.
 4. **Check.** Open the live site. If the Drive photos don't show, the console line says why: "Permission denied on the service" or "Requests from referer … are blocked" means step 3, "File not found" means the folder link or its sharing.
@@ -127,5 +127,7 @@ The key is visible in the page source, which is normal for a browser key: it onl
 ### For the owner (copy and send with the folder link)
 
 > **To add photos to your website:** open the folder link, tap **+ New** (or **+** on your phone), choose **Upload**, and pick your photos. Refresh your website after a minute and they are there.
-> **To remove one:** delete it from the folder.
-> **To add a caption:** rename the photo, for example "Attic inspection".
+>
+> **To write the words under a photo:** tap the three dots (**⋮**) next to it, choose **Rename**, and type what it shows, for example "Attic inspection". Keep it to 2 to 4 words. If you don't rename it, the photo shows with no words.
+>
+> **To remove a photo:** delete it from the folder.
