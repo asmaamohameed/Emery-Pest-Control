@@ -5,8 +5,7 @@
  * data-drive-folder (folder link or ID) and data-drive-key (API key) on
  * #jobsTrack; the README section "Photos from Google Drive" has the setup.
  *
- * - Reads one folder, "jobs". Folders inside it, videos and other files are
- *   ignored, and so is everything else in the main Drive folder.
+ * - Reads one folder. Folders inside it, videos and other files are ignored.
  * - Caption: the photo's Drive description, else its file name.
  * - Up to MAX_PHOTOS, newest first. What is in Drive is what shows: a photo
  *   deleted there leaves the site, also one of the ten written in index.html.

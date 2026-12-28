@@ -103,7 +103,7 @@ These follow 16 CCR §1999.5. Keep them when editing text:
 
 The owner adds photos to a shared Google Drive folder, and "Our work" shows them on the next page load. No code change or redeploy.
 
-- Folder: [`jobs`](https://drive.google.com/drive/folders/18lPm468OVGciwdBc7_7LcnOkxgmLrYH2), inside "Emery Pest Control - Website photos". Only photos straight in `jobs` show. Everything else in the main folder (`raw`, other images) and `jobs/full` is ignored.
+- Folder: [Emery Pest Control - Website photos](https://drive.google.com/drive/folders/1V9iZIXYDT3zKj8QTqemyKElcDtHPGs7R). Every image straight in it shows on the site, so keep only job photos there. Folders inside it are ignored.
 - Up to 20 photos (`MAX_PHOTOS` in `js/modules/drive-jobs.js`), newest upload first. Older ones stop showing but stay in the folder.
 - The site's own ten photos are in the folder too, named after what they show (copies in `images/raw/upload-to-drive/`). They work like any other photo: rename one to change its caption, delete it to take it off the site. A photo still called `job-01.webp` … `job-10.webp` uses the caption from `index.html`; don't use those names for new photos.
 - With fewer than 10 photos, the row repeats them so it still fills the screen.
@@ -115,9 +115,9 @@ The owner adds photos to a shared Google Drive folder, and "Our work" shows them
 
 ### One-time setup (developer)
 
-1. **Folder** (done). In Google Drive, create "Emery Pest Control - Website photos" with a `jobs` folder inside.
+1. **Folder** (done). In Google Drive, create "Emery Pest Control - Website photos".
    1. Share > General access: **Anyone with the link**, role **Viewer**. Photos added later inherit this.
-   2. Open `jobs` > Share > add the owner's Google account as **Editor**, so they can add and delete photos.
+   2. Share > add the owner's Google account as **Editor**, so they can add and delete photos.
 2. **Connect** (done). In `index.html`, the folder link goes in `data-drive-folder` on `<ul class="jobs-track" id="jobsTrack">`. `data-drive-key` already has the shared "Website galleries" key.
 3. **Allow this site.** In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), open the **Website galleries** key > Application restrictions > Websites, and add the live address, such as `emery-pest-control.vercel.app/*`. Do the same when the site moves to its own domain. Don't touch the "Browser key (auto created by Firebase)": it belongs to another app.
 4. **Check.** Open the live site. If the Drive photos don't show, the console line says why: "Permission denied on the service" or "Requests from referer … are blocked" means step 3, "File not found" means the folder link or its sharing.
