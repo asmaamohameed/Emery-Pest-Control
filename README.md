@@ -62,7 +62,6 @@ images/
   hero-video.mp4      hero background video (loads after the page; pauses off screen)
   hero-poster.webp    first frame of that video, shown until it plays
   about-*.webp        the two taped photos in "About"
-  jobs/               job photos (600×800) and jobs/full (1200×1600) for the viewer
   raw/                original photos and hero video (not deployed)
 ```
 
@@ -74,7 +73,7 @@ images/
 | Hours | `HOURS` in `js/modules/hours.js`, the hours table and footer in `index.html`, `openingHoursSpecification` in the JSON-LD |
 | Form email | `FORM_ENDPOINT` in `js/modules/forms.js` |
 | Reviews | `#reviewsTrack` in `index.html`; also update the count (39) and rating in the hero, the score card and the JSON-LD |
-| Job photos | From Google Drive (see "Photos from Google Drive"). The built-in ones: add 600×800 + 1200×1600 WebP files to `images/jobs/` and copy one `<li>` in `#jobsTrack` |
+| Job photos | Add or delete them in Google Drive (see "Photos from Google Drive") |
 | Pest library text | `#panel-house`, `#panel-yard` and `#panel-damage` in `index.html` |
 | Colors | Tokens at the top of `css/base.css` (`--plum-*`, `--gold-*`, `--cream-*`) |
 
@@ -101,16 +100,15 @@ These follow 16 CCR §1999.5. Keep them when editing text:
 
 ## Photos from Google Drive
 
-The owner adds photos to a shared Google Drive folder, and "Our work" shows them on the next page load. No code change or redeploy.
+The owner adds photos to a shared Google Drive folder, and "Our work" shows them on the next page load. No code change or redeploy. The site has no job photos of its own: what is in the folder is what shows.
 
 - Folder: [Emery Pest Control - Website photos](https://drive.google.com/drive/folders/1V9iZIXYDT3zKj8QTqemyKElcDtHPGs7R). Every image straight in it shows on the site, so keep only job photos there. Folders inside it are ignored.
 - Up to 20 photos (`MAX_PHOTOS` in `js/modules/drive-jobs.js`), newest upload first. Older ones stop showing but stay in the folder.
-- The site's own ten photos are in the folder too, named after what they show (copies in `images/raw/upload-to-drive/`). They work like any other photo: rename one to change its caption, delete it to take it off the site. A photo still called `job-01.webp` … `job-10.webp` uses the caption from `index.html`; don't use those names for new photos.
 - With fewer than 10 photos, the row repeats them so it still fills the screen.
 - The caption is the photo's Drive description, else its file name: "Attic inspection.jpg" shows as "Attic inspection". Camera names like `IMG_1234`, and `job-…`, `ig-…` and `maps-…`, show no caption. A long name is cut with "…" on the card and shown in full in the viewer.
 - Alt text: the caption, else "Photo from an Emery Pest Control service call".
 - Videos and other files are ignored.
-- If Drive is not connected, has no photos, or the request fails or takes over 8 seconds, the built-in photos stay. The browser console says why (`[Emery] Drive photos: …`).
+- If the folder is empty, or the request fails or takes over 8 seconds, "New job photos are on the way" with the Instagram link shows instead. The browser console says why (`[Emery] Drive photos not shown: …`).
 - File names become text on the site, so the wording rules above apply to them too.
 
 ### One-time setup (developer)
@@ -126,7 +124,7 @@ The key is visible in the page source, which is normal for a browser key: it onl
 
 ### For the owner (copy and send with the folder link)
 
-> **To add photos to your website:** open the folder link, tap **+ New** (or **+** on your phone), choose **Upload**, and pick your photos. Refresh your website after a minute and they are there.
+> **To add photos to your website:** open the folder link, tap **+ New** (or **+** on your phone), choose **Upload** (**File upload** on a computer), and pick the photos themselves, not a folder. Refresh your website after a minute and they are there.
 >
 > **To write the words under a photo:** tap the three dots (**⋮**) next to it, choose **Rename**, and type what it shows, for example "Attic inspection". Keep it to 2 to 4 words. If you don't rename it, the photo shows with no words.
 >

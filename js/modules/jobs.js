@@ -4,15 +4,15 @@
  * readers and Tab). It pauses on hover or keyboard focus. With reduced
  * motion the row stays still and scrolls sideways instead.
  * Any photo opens the viewer: arrows, Escape, keyboard and swipe.
- * drive-jobs.js calls setPhotos() to show the owner's Google Drive photos.
+ * The photos come from drive-jobs.js: setPhotos() shows them, showEmpty()
+ * shows the "on the way" message instead. Until then blank cards hold the space.
  */
 window.Emery = window.Emery || {};
 
 window.Emery.jobs = (function () {
   var SPEED = 38; // pixels per second
   var MIN_CARDS = 10; // a shorter row is repeated, so it stays wider than the screen
-  var builtIn = []; // the photos written in index.html
-  var items = [];   // the photos on show
+  var items = []; // the photos on show
   var waiting = null; // photos that arrived while the viewer was open
   var current = 0;
   var lastFocus = null;
@@ -96,18 +96,6 @@ window.Emery.jobs = (function () {
     });
   }
 
-  function fromCard(li) {
-    var button = li.querySelector('.job');
-    var img = button.querySelector('img');
-    var cap = button.querySelector('.job-cap');
-    return {
-      src: img.getAttribute('src'),
-      full: button.getAttribute('data-full'),
-      alt: img.alt,
-      caption: cap ? cap.textContent : ''
-    };
-  }
-
   function buildCard(item) {
     var li = document.createElement('li');
     var button = document.createElement('button');
@@ -149,8 +137,8 @@ window.Emery.jobs = (function () {
     var i = items.indexOf(item);
     if (i < 0 || (el.dialog && el.dialog.open)) return;
     items.splice(i, 1);
-    if (!items.length) items = builtIn.slice();
-    draw();
+    if (items.length) draw();
+    else showEmpty();
   }
 
   function setSpeed() {
@@ -158,14 +146,21 @@ window.Emery.jobs = (function () {
     el.track.style.setProperty('--duration', Math.max(20, half / SPEED) + 's');
   }
 
-  // cards: existing <li>s to keep (first load); without them the row is built from items
-  function draw(cards) {
-    var row = cards || items.map(buildCard);
-    if (!cards) {
-      el.track.textContent = '';
-      row.forEach(function (li) { el.track.appendChild(li); });
+  function drawBlank() {
+    for (var i = 0; i < MIN_CARDS; i++) {
+      var li = document.createElement('li');
+      li.setAttribute('aria-hidden', 'true');
+      li.classList.toggle('tilt-right', i % 2 === 1);
+      li.innerHTML = '<div class="job job-blank"><span></span></div>';
+      el.track.appendChild(li);
     }
+  }
+
+  function draw() {
+    var row = items.map(buildCard);
+    el.track.textContent = '';
     row.forEach(function (li, i) {
+      el.track.appendChild(li);
       li.classList.toggle('tilt-right', i % 2 === 1);
       bind(li, items[i]);
     });
@@ -183,6 +178,7 @@ window.Emery.jobs = (function () {
       el.track.appendChild(copy);
     }
     setSpeed();
+    el.track.classList.add('is-looping');
   }
 
   // Replaces every photo in the strip
@@ -193,25 +189,24 @@ window.Emery.jobs = (function () {
     draw();
   }
 
+  function showEmpty() {
+    if (!el.track) return;
+    items = [];
+    el.track.textContent = '';
+    el.wrap.classList.add('is-empty');
+  }
+
   function init() {
     el.wrap = document.querySelector('[data-jobs]');
     el.track = document.getElementById('jobsTrack');
     if (!el.wrap || !el.track) return;
     setupViewer();
 
-    var cards = Array.prototype.slice.call(el.track.children);
-    builtIn = cards.map(fromCard);
-    items = builtIn.slice();
     el.still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    draw(cards);
-
-    if (el.still) {
-      el.wrap.classList.add('is-static');
-      return;
-    }
-    window.addEventListener('load', setSpeed);
-    el.track.classList.add('is-looping');
+    if (el.still) el.wrap.classList.add('is-static');
+    else window.addEventListener('load', setSpeed);
+    drawBlank();
   }
 
-  return { init: init, setPhotos: setPhotos, builtIn: function () { return builtIn.slice(); } };
+  return { init: init, setPhotos: setPhotos, showEmpty: showEmpty };
 })();

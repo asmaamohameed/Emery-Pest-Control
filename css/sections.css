@@ -163,9 +163,13 @@
   background: var(--cream-50); border: 0; border-radius: 4px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
   transition: transform var(--t) var(--ease-out), box-shadow var(--t) var(--ease-out);
 }
-.job:hover, .job:focus-visible { transform: rotate(0) translateY(-6px) scale(1.03) !important; box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45); }
+button.job:hover, .job:focus-visible { transform: rotate(0) translateY(-6px) scale(1.03) !important; box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45); }
 .job img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
 .job-cap { position: absolute; left: 10px; right: 10px; bottom: 9px; text-align: center; color: var(--ink-2); font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job-blank span { display: block; aspect-ratio: 3 / 4; border-radius: 2px; background: #e6dccb; }
+.jobs-empty { margin-block: 0; font-size: 1.1rem; color: rgba(252, 248, 240, 0.86); }
+.jobs-empty a { color: var(--gold-400); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.js .jobs:not(.is-empty) .jobs-empty, .jobs.is-empty .jobs-track { display: none; }
 .jobs.is-static { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .jobs.is-static li { scroll-snap-align: center; }
 

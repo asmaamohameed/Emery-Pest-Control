@@ -7,9 +7,9 @@
  *
  * - Reads one folder. Folders inside it, videos and other files are ignored.
  * - Caption: the photo's Drive description, else its file name.
- * - Up to MAX_PHOTOS, newest first. What is in Drive is what shows: a photo
- *   deleted there leaves the site, also one of the ten written in index.html.
- * - Not set up, no photos at all, error or timeout: the built-in photos stay.
+ * - Up to MAX_PHOTOS, newest first. What is in Drive is what shows.
+ * - No photos, error or timeout: a short message with the Instagram link shows
+ *   instead (#jobsEmpty), and the browser console says why.
  */
 window.Emery = window.Emery || {};
 
@@ -34,7 +34,7 @@ window.Emery.driveJobs = (function () {
     var params = {
       q: "'" + folder + "' in parents and trashed = false and mimeType contains 'image/'",
       orderBy: 'createdTime desc',
-      pageSize: 100,
+      pageSize: MAX_PHOTOS,
       fields: 'files(id,name,description)',
       key: key
     };
@@ -51,23 +51,6 @@ window.Emery.driveJobs = (function () {
         return body.files || [];
       });
     });
-  }
-
-  // The site's own photos (job-01.webp…) are in the folder too. They keep their
-  // order, caption and fast local copy, and come after the owner's new photos.
-  function arrange(files) {
-    var builtIn = window.Emery.jobs.builtIn();
-    var inDrive = {};
-    files.forEach(function (f) { inDrive[f.name] = f; });
-    function nameOf(photo) { return photo.src.split('/').pop(); }
-    var ownNames = builtIn.map(nameOf);
-    var added = files.filter(function (f) { return ownNames.indexOf(f.name) < 0; }).map(toPhoto);
-    var kept = builtIn.filter(function (photo) { return inDrive[nameOf(photo)]; });
-    kept.forEach(function (photo) {
-      var written = tidy(inDrive[nameOf(photo)].description);
-      if (written) photo.caption = photo.alt = written;
-    });
-    return added.concat(kept).slice(0, MAX_PHOTOS);
   }
 
   // Photo address at a given width, plus Drive's own thumbnail address as a backup
@@ -108,16 +91,21 @@ window.Emery.driveJobs = (function () {
 
   function init() {
     var track = document.getElementById('jobsTrack');
-    if (!track || !window.fetch || !window.Emery.jobs) return;
+    var jobs = window.Emery.jobs;
+    if (!track || !jobs) return;
     var folder = folderId(track.getAttribute('data-drive-folder'));
     var key = (track.getAttribute('data-drive-key') || '').trim();
-    if (!folder || !key) return;
 
+    function empty(why) {
+      jobs.showEmpty();
+      if (window.console) console.warn('[Emery] Drive photos not shown: ' + why);
+    }
+
+    if (!window.fetch || !folder || !key) { empty('folder link or key missing'); return; }
     fetchPhotos(folder, key).then(function (files) {
-      if (files.length) window.Emery.jobs.setPhotos(arrange(files));
-    }).catch(function (err) {
-      if (window.console) console.warn('[Emery] Drive photos: kept the built-in photos:', err && err.message);
-    });
+      if (files.length) jobs.setPhotos(files.map(toPhoto));
+      else empty('no photos in the folder');
+    }).catch(function (err) { empty((err && err.message) || 'request failed'); });
   }
 
   return { init: init, folderId: folderId, captionFromName: captionFromName };
