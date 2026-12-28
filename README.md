@@ -105,7 +105,7 @@ The owner adds photos to a shared Google Drive folder, and "Our work" shows them
 
 - Folder: [`jobs`](https://drive.google.com/drive/folders/18lPm468OVGciwdBc7_7LcnOkxgmLrYH2), inside "Emery Pest Control - Website photos". Only photos straight in `jobs` show. Everything else in the main folder (`raw`, other images) and `jobs/full` is ignored.
 - Up to 20 photos (`MAX_PHOTOS` in `js/modules/drive-jobs.js`), newest upload first. Older ones stop showing but stay in the folder.
-- The site's own ten photos (`job-01.webp` … `job-10.webp`) are in `jobs`. They come after the owner's new photos, with the captions from `index.html`. Deleting one in Drive takes it off the site. Don't reuse these names for new photos.
+- The site's own ten photos are in the folder too, named after what they show (copies in `images/raw/upload-to-drive/`). They work like any other photo: rename one to change its caption, delete it to take it off the site. A photo still called `job-01.webp` … `job-10.webp` uses the caption from `index.html`; don't use those names for new photos.
 - With fewer than 10 photos, the row repeats them so it still fills the screen.
 - The caption is the photo's Drive description, else its file name: "Attic inspection.jpg" shows as "Attic inspection". Camera names like `IMG_1234`, and `job-…`, `ig-…` and `maps-…`, show no caption. A long name is cut with "…" on the card and shown in full in the viewer.
 - Alt text: the caption, else "Photo from an Emery Pest Control service call".
