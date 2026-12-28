@@ -23,6 +23,7 @@ Then visit http://localhost:5176.
 
 - [ ] **Domain.** Replace `emery-pest-control.vercel.app` with the real address in `index.html` (12 places: canonical, Open Graph, JSON-LD), `robots.txt` and `sitemap.xml`.
 - [ ] **Activate the form.** Submit one test request from the live site. FormSubmit then emails **emerypestcontrol@gmail.com** an "Activate Form" link, which the owner clicks once. Requests are only delivered after that. They don't need an account or a sign-up.
+- [ ] **Google Drive photos.** The folder is connected; allow the live address on the API key (see "Photos from Google Drive").
 - [ ] **License number.** Ask John for the Structural Pest Control Board (SPCB) company license number and add it to the footer (`.footer-bottom`) and the JSON-LD. California doesn't require it in ads, but customers look for it.
 - [ ] **Confirm with the owner:**
   - Mosquito and bird control. Birds are on the flyer; mosquitoes are not.
@@ -52,6 +53,7 @@ js/
     spotlight.js      "Get a free inspection" links: pick the pest, highlight the form
     pests.js          pest library tabs
     jobs.js           recent jobs photo strip + full-screen viewer
+    drive-jobs.js     the owner's photos from Google Drive, shown in that strip
     reviews.js        reviews loop
     reveal.js         scroll reveals (.is-in / .is-revealed) + a catch-up for fast scrolling
     motion.js         pauses looping animations while they are off screen
@@ -72,7 +74,7 @@ images/
 | Hours | `HOURS` in `js/modules/hours.js`, the hours table and footer in `index.html`, `openingHoursSpecification` in the JSON-LD |
 | Form email | `FORM_ENDPOINT` in `js/modules/forms.js` |
 | Reviews | `#reviewsTrack` in `index.html`; also update the count (39) and rating in the hero, the score card and the JSON-LD |
-| Job photos | Add 600×800 + 1200×1600 WebP files to `images/jobs/` and copy one `<li>` in `#jobsTrack` |
+| Job photos | From Google Drive (see "Photos from Google Drive"). The built-in ones: add 600×800 + 1200×1600 WebP files to `images/jobs/` and copy one `<li>` in `#jobsTrack` |
 | Pest library text | `#panel-house`, `#panel-yard` and `#panel-damage` in `index.html` |
 | Colors | Tokens at the top of `css/base.css` (`--plum-*`, `--gold-*`, `--cream-*`) |
 
@@ -97,6 +99,33 @@ These follow 16 CCR §1999.5. Keep them when editing text:
 - Don't promise that a termite treatment covers the whole structure.
 - No prices on the site (owner's choice). Every job starts with a free inspection.
 
-## Optional: photo gallery from Google Drive
+## Photos from Google Drive
 
-The jobs strip uses fixed photos. If the owner wants to add photos without editing code, the shared "Website galleries" Google Drive setup used on other sites can be added later. That needs a Drive folder and this site's domain added to the API key.
+The owner adds photos to a shared Google Drive folder, and "Our work" shows them on the next page load. No code change or redeploy.
+
+- Folder: [Emery Pest Control - Website photos](https://drive.google.com/drive/folders/1V9iZIXYDT3zKj8QTqemyKElcDtHPGs7R). Photos count when they are straight in it or in its `jobs` folder. `raw` (the originals), `jobs/full` and any other folder are ignored.
+- Up to 20 photos (`MAX_PHOTOS` in `js/modules/drive-jobs.js`), newest upload first. Older ones stop showing but stay in the folder.
+- The site's own ten photos (`job-01.webp` … `job-10.webp`) are in `jobs`. They come after the owner's new photos, with the captions from `index.html`. Deleting one in Drive takes it off the site. Don't reuse these names for new photos.
+- With fewer than 10 photos, the row repeats them so it still fills the screen.
+- The file name is the handwritten caption: "Attic inspection.jpg" shows as "Attic inspection". Camera names like `IMG_1234`, and `job-…`, `ig-…` and `maps-…`, show no caption. A long name is cut with "…" on the card and shown in full in the viewer.
+- Alt text: the photo's Drive description, else its name, else "Photo from an Emery Pest Control service call".
+- Videos and other files are ignored.
+- If Drive is not connected, has no photos, or the request fails or takes over 8 seconds, the built-in photos stay. The browser console says why (`[Emery] Drive photos: …`).
+- File names become text on the site, so the wording rules above apply to them too.
+
+### One-time setup (developer)
+
+1. **Folder** (done). In Google Drive, create "Emery Pest Control - Website photos".
+   1. Share > General access: **Anyone with the link**, role **Viewer**. Photos added later inherit this.
+   2. Share > add the owner's Google account as **Editor**, so they can add and delete photos.
+2. **Connect** (done). In `index.html`, the folder link goes in `data-drive-folder` on `<ul class="jobs-track" id="jobsTrack">`. `data-drive-key` already has the shared "Website galleries" key.
+3. **Allow this site.** In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), open the **Website galleries** key > Application restrictions > Websites, and add the live address, such as `emery-pest-control.vercel.app/*`. Do the same when the site moves to its own domain. Don't touch the "Browser key (auto created by Firebase)": it belongs to another app.
+4. **Check.** Open the live site. If the Drive photos don't show, the console line says why: "Permission denied on the service" or "Requests from referer … are blocked" means step 3, "File not found" means the folder link or its sharing.
+
+The key is visible in the page source, which is normal for a browser key: it only reads public Drive files, and only from the listed sites.
+
+### For the owner (copy and send with the folder link)
+
+> **To add photos to your website:** open the folder link, tap **+ New** (or **+** on your phone), choose **Upload**, and pick your photos. Refresh your website after a minute and they are there.
+> **To remove one:** delete it from the folder.
+> **To add a caption:** rename the photo, for example "Attic inspection".

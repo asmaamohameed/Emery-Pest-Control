@@ -4,12 +4,16 @@
  * readers and Tab). It pauses on hover or keyboard focus. With reduced
  * motion the row stays still and scrolls sideways instead.
  * Any photo opens the viewer: arrows, Escape, keyboard and swipe.
+ * drive-jobs.js calls setPhotos() to show the owner's Google Drive photos.
  */
 window.Emery = window.Emery || {};
 
 window.Emery.jobs = (function () {
   var SPEED = 38; // pixels per second
-  var items = [];
+  var MIN_CARDS = 10; // a shorter row is repeated, so it stays wider than the screen
+  var builtIn = []; // the photos written in index.html
+  var items = [];   // the photos on show
+  var waiting = null; // photos that arrived while the viewer was open
   var current = 0;
   var lastFocus = null;
   var el = {};
@@ -17,6 +21,7 @@ window.Emery.jobs = (function () {
   function show(i) {
     current = (i + items.length) % items.length;
     var item = items[current];
+    el.img.classList.add('is-loading');
     el.img.src = item.full;
     el.img.alt = item.alt;
     el.cap.textContent = item.caption;
@@ -24,6 +29,7 @@ window.Emery.jobs = (function () {
   }
 
   function open(i) {
+    if (i < 0) return;
     if (!el.dialog || typeof el.dialog.showModal !== 'function') {
       window.open(items[i].full, '_blank', 'noopener');
       return;
@@ -47,9 +53,16 @@ window.Emery.jobs = (function () {
 
     // Fade each photo in once it has loaded (prev / next feel smooth)
     el.img.addEventListener('load', function () {
-      el.img.classList.remove('is-swapping');
+      el.img.classList.remove('is-swapping', 'is-loading');
       void el.img.offsetWidth;
       el.img.classList.add('is-swapping');
+    });
+
+    // Drive photos have a second address to try
+    el.img.addEventListener('error', function () {
+      var item = items[current];
+      if (item && item.fullFallback && el.img.src !== item.fullFallback) el.img.src = item.fullFallback;
+      else el.img.classList.remove('is-loading');
     });
 
     el.dialog.addEventListener('click', function (e) {
@@ -70,6 +83,7 @@ window.Emery.jobs = (function () {
     el.dialog.addEventListener('close', function () {
       document.body.classList.remove('no-scroll');
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      if (waiting) { setPhotos(waiting); waiting = null; }
     });
 
     var startX = null;
@@ -82,48 +96,122 @@ window.Emery.jobs = (function () {
     });
   }
 
-  function bind(button, index) {
-    button.addEventListener('click', function () { open(index); });
+  function fromCard(li) {
+    var button = li.querySelector('.job');
+    var img = button.querySelector('img');
+    var cap = button.querySelector('.job-cap');
+    return {
+      src: img.getAttribute('src'),
+      full: button.getAttribute('data-full'),
+      alt: img.alt,
+      caption: cap ? cap.textContent : ''
+    };
   }
 
-  return {
-    init: function () {
-      var wrap = document.querySelector('[data-jobs]');
-      var track = document.getElementById('jobsTrack');
-      if (!wrap || !track) return;
-      setupViewer();
-
-      var originals = Array.prototype.slice.call(track.children);
-      items = originals.map(function (li, i) {
-        var button = li.querySelector('.job');
-        var img = button.querySelector('img');
-        var cap = button.querySelector('.job-cap');
-        bind(button, i);
-        return { full: button.getAttribute('data-full'), alt: img.alt, caption: cap ? cap.textContent : '' };
-      });
-
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        wrap.classList.add('is-static');
-        return;
-      }
-
-      // Copy the set once so the row can move by exactly one half and loop without a jump
-      originals.forEach(function (li, i) {
-        var copy = li.cloneNode(true);
-        copy.setAttribute('aria-hidden', 'true');
-        var button = copy.querySelector('.job');
-        button.tabIndex = -1;
-        bind(button, i);
-        track.appendChild(copy);
-      });
-
-      function setSpeed() {
-        var half = track.scrollWidth / 2;
-        track.style.setProperty('--duration', Math.max(20, half / SPEED) + 's');
-      }
-      setSpeed();
-      window.addEventListener('load', setSpeed);
-      track.classList.add('is-looping');
+  function buildCard(item) {
+    var li = document.createElement('li');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'job';
+    var img = document.createElement('img');
+    img.alt = item.alt;
+    img.width = 600;
+    img.height = 800;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    if (item.fallback) img.referrerPolicy = 'no-referrer';
+    img.src = item.src;
+    button.appendChild(img);
+    if (item.caption) {
+      var cap = document.createElement('span');
+      cap.className = 'job-cap hand';
+      cap.textContent = item.caption;
+      button.appendChild(cap);
+    } else {
+      button.setAttribute('aria-label', 'Open photo: ' + item.alt);
     }
-  };
+    li.appendChild(button);
+    return li;
+  }
+
+  function bind(li, item) {
+    li.querySelector('.job').addEventListener('click', function () { open(items.indexOf(item)); });
+    if (!item.fallback) return;
+    var img = li.querySelector('img');
+    img.addEventListener('error', function () {
+      if (img.src !== item.fallback) img.src = item.fallback;
+      else drop(item);
+    });
+  }
+
+  // A photo that can't be shown (deleted or not shared) leaves the strip
+  function drop(item) {
+    var i = items.indexOf(item);
+    if (i < 0 || (el.dialog && el.dialog.open)) return;
+    items.splice(i, 1);
+    if (!items.length) items = builtIn.slice();
+    draw();
+  }
+
+  function setSpeed() {
+    var half = el.track.scrollWidth / 2;
+    el.track.style.setProperty('--duration', Math.max(20, half / SPEED) + 's');
+  }
+
+  // cards: existing <li>s to keep (first load); without them the row is built from items
+  function draw(cards) {
+    var row = cards || items.map(buildCard);
+    if (!cards) {
+      el.track.textContent = '';
+      row.forEach(function (li) { el.track.appendChild(li); });
+    }
+    row.forEach(function (li, i) {
+      li.classList.toggle('tilt-right', i % 2 === 1);
+      bind(li, items[i]);
+    });
+    if (el.still) return;
+
+    // Two identical halves, so the row can move by exactly one half and loop without a jump
+    var count = row.length;
+    var half = count * Math.ceil(MIN_CARDS / count);
+    for (var n = count; n < half * 2; n++) {
+      var copy = row[n % count].cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelector('.job').tabIndex = -1;
+      copy.classList.toggle('tilt-right', (n % half) % 2 === 1);
+      bind(copy, items[n % count]);
+      el.track.appendChild(copy);
+    }
+    setSpeed();
+  }
+
+  // Replaces every photo in the strip
+  function setPhotos(photos) {
+    if (!el.track || !photos.length) return;
+    if (el.dialog && el.dialog.open) { waiting = photos; return; }
+    items = photos.slice();
+    draw();
+  }
+
+  function init() {
+    el.wrap = document.querySelector('[data-jobs]');
+    el.track = document.getElementById('jobsTrack');
+    if (!el.wrap || !el.track) return;
+    setupViewer();
+
+    var cards = Array.prototype.slice.call(el.track.children);
+    builtIn = cards.map(fromCard);
+    items = builtIn.slice();
+    el.still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    draw(cards);
+
+    if (el.still) {
+      el.wrap.classList.add('is-static');
+      return;
+    }
+    window.addEventListener('load', setSpeed);
+    el.track.classList.add('is-looping');
+  }
+
+  return { init: init, setPhotos: setPhotos, builtIn: function () { return builtIn.slice(); } };
 })();

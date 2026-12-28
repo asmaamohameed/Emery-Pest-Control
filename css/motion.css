@@ -246,6 +246,8 @@
 /* ---------- Photo viewer ---------- */
 .lightbox[open] .lb-figure { animation: lb-pop 0.35s var(--ease-out); }
 @keyframes lb-pop { from { opacity: 0; scale: 0.96; } }
+.lb-figure img { transition: opacity 0.15s ease; }
+.lb-figure img.is-loading { opacity: 0.35; }
 .lb-figure img.is-swapping { animation: lb-swap 0.35s var(--ease-out); }
 @keyframes lb-swap { from { opacity: 0; scale: 0.985; } }
 

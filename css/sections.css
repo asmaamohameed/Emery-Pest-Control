@@ -156,8 +156,8 @@
 .jobs:hover .jobs-track, .jobs:focus-within .jobs-track { animation-play-state: paused; }
 @keyframes jobs-loop { to { transform: translateX(-50%); } }
 .jobs-track li { flex: none; }
-.jobs-track li:nth-child(odd) .job { transform: rotate(-2.2deg); }
-.jobs-track li:nth-child(even) .job { transform: rotate(1.8deg) translateY(10px); }
+.jobs-track .job { transform: rotate(-2.2deg); }
+.jobs-track .tilt-right .job { transform: rotate(1.8deg) translateY(10px); }
 .job {
   position: relative; display: block; width: clamp(210px, 20vw, 260px); padding: 10px 10px 46px;
   background: var(--cream-50); border: 0; border-radius: 4px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
@@ -165,7 +165,7 @@
 }
 .job:hover, .job:focus-visible { transform: rotate(0) translateY(-6px) scale(1.03) !important; box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45); }
 .job img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; }
-.job-cap { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; color: var(--ink-2); font-size: 1.35rem; }
+.job-cap { position: absolute; left: 10px; right: 10px; bottom: 9px; text-align: center; color: var(--ink-2); font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jobs.is-static { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .jobs.is-static li { scroll-snap-align: center; }
 
